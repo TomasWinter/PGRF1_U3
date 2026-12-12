@@ -31,22 +31,33 @@ public class Controller3D {
 
     private int selectedIndex = -1;
     private Solid selectedSolid;
+    private TransformController transformController;
 
     private final AxisX axisX = new AxisX();
     private final AxisY axisY = new AxisY();
     private final AxisZ axisZ = new AxisZ();
 
+    private int lastMouseX = 0;
+    private int lastMouseY = 0;
     private Camera camera;
     private Mat4 projectionMatrix;
 
     private final Mat4PerspRH perspectiveMatrix;
-    private final Mat4OrthoRH orthogonalMatrix;
+    private Mat4OrthoRH orthogonalMatrix;
 
-    private static final double CAM_SPEED = 0.1;
-    private static final double CAM_PITCH = Math.toRadians(10);
+    private static final double CAM_ROT_SPEED = 0.005;
+    private static final double CAM_MOVE_SPEED = 0.2;
 
     public Controller3D(Window window) {
-        this.panel = window.getPanel();
+        this.panel = window.getPaintPanel();
+
+        transformController = new TransformController(
+                window.getxSpinner(),
+                window.getySpinner(),
+                window.getzSpinner(),
+                window.getTransformComboBox(),
+                this::drawScene
+        );
 
         addLockedSolid(axisX);
         addLockedSolid(axisY);
@@ -57,7 +68,6 @@ public class Controller3D {
                 .withAzimuth(Math.toRadians(90))
                 .withZenith(Math.toRadians(-20))
                 .withFirstPerson(true);
-
         perspectiveMatrix = new Mat4PerspRH(
                 Math.toRadians(90),
                 panel.getRaster().getHeight() / (double) panel.getRaster().getWidth(),
@@ -65,8 +75,8 @@ public class Controller3D {
                 100
         );
         orthogonalMatrix = new Mat4OrthoRH(
-                10,
-                10,
+                panel.getRaster().getWidth() / 100d,
+                panel.getRaster().getHeight() / 100d,
                 0.1,
                 100
         );
@@ -86,10 +96,12 @@ public class Controller3D {
         lastSolid.setPosition(2.5,0.5,0.5);
         addSolid(new Cylinder());
         lastSolid.setPosition(1.5,0.5,0.5);
-        addSolid(new Sphere());
+        addSolid(new Sphere(8));
         lastSolid.setPosition(-0.5,0.5,0.5);
-        addSolid(new BezierCurve());
+        addSolid(new BezierCurve(50));
         lastSolid.setPosition(0.5,0.5,0.5);
+        addSolid(new Pyramid());
+        lastSolid.setPosition(-1.5,0.5,0.5);
 
         addSolid(new SolidText("abcdefghijklm\nnopqrstuvwxyz\n1234567890\n! ?"));
         lastSolid.setColor(0x00FF00);
@@ -103,47 +115,58 @@ public class Controller3D {
     private void initListeners() {
         panel.addMouseListener(new MouseAdapter() {
             @Override
-            public void mouseClicked(MouseEvent e) {
+            public void mousePressed(MouseEvent e) {
+                lastMouseX = e.getXOnScreen();
+                lastMouseY = e.getYOnScreen();
+            }
 
+            @Override
+            public void mouseReleased(MouseEvent e) {
+                super.mouseReleased(e);
             }
         });
+
+        panel.addMouseMotionListener(new MouseAdapter() {
+            @Override
+            public void mouseDragged(MouseEvent e) {
+                int xDelta = e.getXOnScreen() - lastMouseX;
+                int yDelta = e.getYOnScreen() - lastMouseY;
+                camera = camera.addAzimuth(-xDelta * CAM_ROT_SPEED);
+                camera = camera.addZenith(-yDelta * CAM_ROT_SPEED);
+                renderer.setViewMatrix(camera.getViewMatrix());
+                drawScene();
+                lastMouseX = e.getXOnScreen();
+                lastMouseY = e.getYOnScreen();
+            }
+        });
+
         panel.addKeyListener(new KeyAdapter() {
             @Override
             public void keyPressed(KeyEvent e) {
                 double rotate = 0;
-                if (e.getKeyCode() == KeyEvent.VK_W) {
-                    camera = camera.forward(CAM_SPEED);
-                } else if (e.getKeyCode() == KeyEvent.VK_S) {
-                    camera = camera.backward(CAM_SPEED);
-                }  else if (e.getKeyCode() == KeyEvent.VK_A) {
-                    camera = camera.left(CAM_SPEED);
-                } else if (e.getKeyCode() == KeyEvent.VK_D) {
-                    camera = camera.right(CAM_SPEED);
-                } else if (e.getKeyCode() == KeyEvent.VK_SHIFT) {
-                    camera = camera.up(CAM_SPEED);
-                } else if (e.getKeyCode() == KeyEvent.VK_CONTROL) {
-                    camera = camera.down(CAM_SPEED);
-                } else if (e.getKeyCode() == KeyEvent.VK_Q  || e.getKeyCode() == KeyEvent.VK_LEFT) {
-                    camera = camera.withAzimuth(camera.getAzimuth() + CAM_PITCH);
-                }  else if (e.getKeyCode() == KeyEvent.VK_E || e.getKeyCode() == KeyEvent.VK_RIGHT) {
-                    camera = camera.withAzimuth(camera.getAzimuth() - CAM_PITCH);
-                }  else if (e.getKeyCode() == KeyEvent.VK_DOWN) {
-                    camera = camera.withZenith(camera.getZenith() - CAM_PITCH);
-                }  else if (e.getKeyCode() == KeyEvent.VK_UP) {
-                    camera = camera.withZenith(camera.getZenith() + CAM_PITCH);
-                }  else if (e.getKeyCode() == KeyEvent.VK_P) {
+                if (e.getKeyCode() == KeyEvent.VK_W) {  //W
+                    camera = camera.forward(CAM_MOVE_SPEED);
+                } else if (e.getKeyCode() == KeyEvent.VK_S) { //S
+                    camera = camera.backward(CAM_MOVE_SPEED);
+                }  else if (e.getKeyCode() == KeyEvent.VK_A) { //A
+                    camera = camera.left(CAM_MOVE_SPEED);
+                } else if (e.getKeyCode() == KeyEvent.VK_D) { //D
+                    camera = camera.right(CAM_MOVE_SPEED);
+                } else if (e.getKeyCode() == KeyEvent.VK_SHIFT) { //SHIFT
+                    camera = camera.up(CAM_MOVE_SPEED);
+                } else if (e.getKeyCode() == KeyEvent.VK_CONTROL) { //CTRL
+                    camera = camera.down(CAM_MOVE_SPEED);
+                } else if (e.getKeyCode() == KeyEvent.VK_P) { // P
                     if (projectionMatrix == orthogonalMatrix)
                         projectionMatrix = perspectiveMatrix;
                     else
                         projectionMatrix = orthogonalMatrix;
                     renderer.setProjectionMatrix(projectionMatrix);
-                } else if (e.getKeyCode() == KeyEvent.VK_TAB) {
-                    if (selectedSolid != null)
-                        selectedSolid.setSelected(false);
+                } else if (e.getKeyCode() == KeyEvent.VK_TAB) { // TAB
                     selectedIndex = (selectedIndex + 1) % solids.size();
                     selectedSolid = solids.get(selectedIndex);
-                    selectedSolid.setSelected(true);
-                } else if (e.getKeyCode() == KeyEvent.VK_R) {
+                    transformController.setSelectedSolid(selectedSolid);
+                } else if (e.getKeyCode() == KeyEvent.VK_R) { // R
                     if (selectedSolid != null) {
                         //selectedSolid.rotate(new Vec3D(0,0,Math.toRadians(10)));
                         //selectedSolid.translate(new Vec3D(0,0,0.1));
