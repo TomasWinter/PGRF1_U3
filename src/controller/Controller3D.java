@@ -64,7 +64,7 @@ public class Controller3D {
         addLockedSolid(axisZ);
 
         this.camera = new Camera()
-                .withPosition(new Vec3D(0, -1.5, 1))
+                .withPosition(new Vec3D(0.5, -2.5, 2))
                 .withAzimuth(Math.toRadians(90))
                 .withZenith(Math.toRadians(-20))
                 .withFirstPerson(true);
@@ -92,24 +92,86 @@ public class Controller3D {
                 projectionMatrix
         );
 
-        addSolid(new Cube());
-        lastSolid.setPosition(2.5,0.5,0.5);
-        addSolid(new Cylinder());
-        lastSolid.setPosition(1.5,0.5,0.5);
-        addSolid(new Sphere(8));
-        lastSolid.setPosition(-0.5,0.5,0.5);
-        addSolid(new BezierCurve(50));
-        lastSolid.setPosition(0.5,0.5,0.5);
-        addSolid(new Pyramid());
-        lastSolid.setPosition(-1.5,0.5,0.5);
-
-        addSolid(new SolidText("abcdefghijklm\nnopqrstuvwxyz\n1234567890\n! ?"));
-        lastSolid.setColor(0x00FF00);
-        lastSolid.setPosition(0,0,3);
-
+        initSolids();
         initListeners();
 
         drawScene();
+    }
+
+    private void initSolids() {
+        // Ovladani
+        addLockedSolid(new SolidText("OVLADANI"));
+        lastSolid.setPosition(-1,6,3.6);
+        lastSolid.setColor(0xAAAAAA);
+        addLockedSolid(new SolidText("pohyb\n\nkamera\nvyber"));
+        lastSolid.setPosition(-1,6,3);
+        addLockedSolid(new SolidText("wsad\nSHIFT CTRL\nmys\ntab"));
+        lastSolid.setColor(0x00FFA0);
+        lastSolid.setPosition(1,6,3);
+
+        // Skupina 1
+        addSolid(new SolidText("skupina 1\n\nkrychle\npyramida"));
+        lastSolid.setPosition(5.5,3,3);
+        lastSolid.setRotation(0,0,-90);
+        addSolid(new Cube());
+        lastSolid.setPosition(5.5,3,0.5);
+        addSolid(new Pyramid());
+        lastSolid.setPosition(5.5,2,0.5);
+
+        // Skupina 2
+        addSolid(new SolidText("skupina 2\n\nvalec\nkuzel"));
+        lastSolid.setPosition(5.5,0,3);
+        lastSolid.setRotation(0,0,-90);
+        addSolid(new Cylinder());
+        lastSolid.setPosition(5.5,0,0.5);
+        addSolid(new Spike());
+        lastSolid.setPosition(5.5,-1,0.5);
+
+        // Skupina 3
+        addSolid(new SolidText("skupina 3\n\nkoule"));
+        lastSolid.setPosition(5.5,-3,3);
+        lastSolid.setRotation(0,0,-90);
+        addSolid(new Sphere());
+        lastSolid.setPosition(5.5,-3,0.5);
+
+        // Krivky
+        addSolid(new SolidText("krivky"));
+        lastSolid.setPosition(-5.5,0,3);
+        lastSolid.setRotation(0,0,90);
+        lastSolid.setColor(0xAAAAAA);
+
+        // Bezier
+        addSolid(new SolidText("bezier"));
+        lastSolid.setPosition(-5.5,-1,1.5);
+        lastSolid.setRotation(0,0,90);
+        addSolid(new Cube());
+        lastSolid.setPosition(-5.5,-0.5,0.5);
+        lastSolid.setColor(0x505050);
+        addSolid(new BezierCurve());
+        lastSolid.setPosition(-5.5,-0.5,0.5);
+
+        // Param
+        addSolid(new SolidText("paramatricke\nkrivky"));
+        lastSolid.setPosition(-5.5,1.5,2);
+        lastSolid.setRotation(0,0,90);
+
+        addSolid(new Cube());
+        lastSolid.setPosition(-5.5,3.5,0.5);
+        lastSolid.setColor(0x505050);
+        addSolid(new Cube());
+        lastSolid.setPosition(-5.5,2,0.5);
+        lastSolid.setColor(0x505050);
+
+        addSolid(new ParamCurve((t) -> { // 2 * (x-0.5)^2
+            return new Point3D(t,t,Math.pow((t-0.5)*2,2));
+        }));
+        lastSolid.setPosition(-5.5,2,0.5);
+        lastSolid.setRotation(0,0,180);
+        addSolid(new ParamCurve((t -> {
+            return new Point3D(t,t,Math.sin(t*Math.PI*3));
+        })));
+        lastSolid.setPosition(-5.5,3.5,0.5);
+        lastSolid.setRotation(0,0,180);
     }
 
     private void initListeners() {
