@@ -108,16 +108,18 @@ public abstract class Solid {
         this.modelMatrix = modelMatrix;
     }
 
+    // metoda na vytvoření a propejení kruhu
     public void makeCircle(int n, double r, double z)
     {
-        int startSize = vb.size();
-        double step = (2*Math.PI) / n;
+        int startSize = vb.size(); // počáteční index
+        double step = (2*Math.PI) / n; // 360°/počet stran
         for (int i = 0; i < n; i++){
             double angle = i * step;
             double x = r * Math.cos(angle);
             double y = r * Math.sin(angle);
             addPoint(x,y,z);
         }
+        // spojení bodů
         for (int i = 0; i < n; i++){
             int nextI = (i + 1) % n;
             addIndex(startSize + i,startSize + nextI);

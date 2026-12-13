@@ -25,6 +25,9 @@ public class Window extends JFrame {
     private final JPanel createPanel;
     private final JComboBox<CreateableSolids> shapeComboBox;
     private final JButton createButton;
+    private final JButton deleteButton;
+    private final JButton clearButton;
+    private final JButton resetButton;
 
     private static final int LINE_HEIGHT = 30;
     private static final int EAST_WIDTH = 200;
@@ -68,13 +71,16 @@ public class Window extends JFrame {
         createPanel = new JPanel();
         createPanel.setLayout(new BoxLayout(createPanel, BoxLayout.Y_AXIS));
         createPanel.setBorder(new TitledBorder("Create"));
-        createPanel.setMaximumSize(new Dimension(EAST_WIDTH,(int)(LINE_HEIGHT*2.5)));
+        createPanel.setMaximumSize(new Dimension(EAST_WIDTH,(int)(LINE_HEIGHT*5)));
         toolPanel.add(createPanel);
 
         shapeComboBox = new JComboBox<>(CreateableSolids.values());
         createPanel.add(shapeComboBox);
 
         createButton = createButton("ADD", createPanel);
+        deleteButton = createButton("DELETE", createPanel);
+        clearButton = createButton("CLEAR SCENE", createPanel);
+        resetButton = createButton("RESET SCENE", createPanel);
 
         pack();
         setVisible(true);
@@ -119,5 +125,21 @@ public class Window extends JFrame {
     }
     public JSpinner getxSpinner() {
         return xSpinner;
+    }
+
+    public JComboBox<CreateableSolids> getShapeComboBox() {
+        return shapeComboBox;
+    }
+    public JButton getCreateButton() {
+        return createButton;
+    }
+    public JButton getDeleteButton() {
+        return deleteButton;
+    }
+    public JButton getClearButton() {
+        return clearButton;
+    }
+    public JButton getResetButton() {
+        return resetButton;
     }
 }

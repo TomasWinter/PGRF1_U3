@@ -1,5 +1,5 @@
 package controller;
 
 public enum CreateableSolids {
-    CUBE, CYLINDER, PYRAMID, SPHERE, SPIKE
+    CUBE, PYRAMID, CYLINDER, SPIKE, SPHERE
 }

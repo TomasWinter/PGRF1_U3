@@ -2,6 +2,7 @@ package solid;
 
 public class SolidText extends Solid {
 
+    // reálná velikost písma je: výška=4*SIZE, šířka=2*SIZE
     private static final double SIZE = 0.1;
     private static final double SPACING = 0.05;
     private int lastIndex = 0;
@@ -9,8 +10,10 @@ public class SolidText extends Solid {
     private int currentLine = 0;
 
     public SolidText(String text) {
+        text = text.toUpperCase();
         for (int i = 0; i < text.length(); i++) {
-            char c = text.toUpperCase().charAt(i);
+            // překlad z textu na znaky
+            char c = text.charAt(i);
             switch (c){
                 case 'A': addA(); break;
                 case 'B': addB(); break;
@@ -61,6 +64,7 @@ public class SolidText extends Solid {
         }
     }
 
+    // Metody na generování jednotlivých znaků
     private void addError(){
         addPoint(-SIZE,-SIZE);
         addPoint(-SIZE,+SIZE);
@@ -418,6 +422,7 @@ public class SolidText extends Solid {
         addIndex(3,4);
     }
 
+    // metoda na propojení posledních přidaných bodů jedním tahem
     private void loopIndex(boolean loop)
     {
         int count = vb.size() - lastIndex;
@@ -428,11 +433,13 @@ public class SolidText extends Solid {
             addIndex(0, count-1);
     }
 
+    // přidání do index bufferu relativní k počtu přidaných záznamů
     @Override
     protected void addIndex(int i1, int i2) {
         super.addIndex(i1 + lastIndex, i2 + lastIndex);
     }
 
+    // přidání bodu a přepočítání souřadnic pro získání pozice nového písmena
     protected void addPoint(double x, double z) {
         x = x + (charCount * SIZE * 2) + (SPACING * charCount) + SIZE;
         double lineZ = (SIZE*4) * currentLine + (SPACING * currentLine * 2);

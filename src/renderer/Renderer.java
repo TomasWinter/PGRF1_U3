@@ -8,11 +8,9 @@ import java.util.Collection;
 import java.util.Random;
 
 public class Renderer {
-    private int width;
-    private int height;
-    private LineRasterizer lineRasterizer;
-
-    private static final Random random = new Random();
+    private final int width;
+    private final int height;
+    private final LineRasterizer lineRasterizer;
 
     private Mat4 viewMatrix;
     private Mat4 projectionMatrix;
@@ -23,10 +21,6 @@ public class Renderer {
         this.lineRasterizer = lineRasterizer;
         this.viewMatrix = viewMatrix;
         this.projectionMatrix = projectionMatrix;
-    }
-
-    public static int getRandomColor() {
-        return random.nextInt(0x1000000);
     }
 
     public void render(Solid solid){
@@ -44,22 +38,10 @@ public class Renderer {
             Point3D pA = vertexBuffer.get(indexA);
             Point3D pB = vertexBuffer.get(indexB);
 
-            // Model space > world space
-            //pA = pA.mul(solid.getModelMatrix());
-            //pB = pB.mul(solid.getModelMatrix());
-
-            // World space > view space
-            //pA = pA.mul(viewMatrix);
-            //pB = pB.mul(viewMatrix);
-
-            //View space > clip space
-            //pA = pA.mul(projectionMatrix);
-            //pB = pB.mul(projectionMatrix);
-
             pA = pA.mul(MvpMatrix);
             pB = pB.mul(MvpMatrix);
 
-            //Orezani
+            //Orezani hrany (hrana se zahodí když je částešně mimo)
             if (isPointOutside(pA) || isPointOutside(pB)) continue;
 
             //Dehomogenizace
@@ -69,10 +51,11 @@ public class Renderer {
             vA = transformVector(vA);
             vB = transformVector(vB);
 
-            if (solid.isSelected())
+            if (solid.isSelected()) // přebarvení hrany, pokud je objekt vybraný
                 lineRasterizer.setLineColor(Solid.SELECTED_COLOR);
             else
                 lineRasterizer.setLineColor(solid.getColor());
+
             lineRasterizer.rasterize(
                     (int) Math.round(vA.getX()),
                     (int) Math.round(vA.getY()),
@@ -82,6 +65,7 @@ public class Renderer {
         }
     }
 
+    // metoda na ořezání bodu
     private boolean isPointOutside(Point3D point) {
         double x = point.getX();
         double y = point.getY();
