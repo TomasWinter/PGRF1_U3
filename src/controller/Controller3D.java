@@ -63,7 +63,7 @@ public class Controller3D {
 
         // Kamera
         this.camera = new Camera()
-                .withPosition(new Vec3D(0.5, -1, 2))
+                .withPosition(new Vec3D(0.5, -2, 1.8))
                 .withAzimuth(Math.toRadians(90))
                 .withZenith(Math.toRadians(0))
                 .withFirstPerson(true);
@@ -200,13 +200,11 @@ public class Controller3D {
             return new Point3D(t,t,Math.pow((t-0.5)*2,2));
         }));
         lastSolid.setPosition(-5.5,2,0.5);
-        lastSolid.setRotation(0,0,180);
         addSolid(new ParamCurve(100,(t -> { // elastický easeIn
             double x = -Math.pow(2,10*t-10) * Math.sin((t*10-10.75) * ((2 * Math.PI) / 3));
             return new Point3D(t,t,x);
         })));
         lastSolid.setPosition(-5.5,3.5,0.5);
-        lastSolid.setRotation(0,0,180);
     }
 
     // inicializace eventů
@@ -302,6 +300,16 @@ public class Controller3D {
             case CreateableSolids.PYRAMID -> new Pyramid();
             case CreateableSolids.SPHERE -> new Sphere();
             case CreateableSolids.SPIKE -> new Spike();
+            case CreateableSolids.BEZIER -> new CubicBezier();
+            case CreateableSolids.COONS -> new CubicCoons();
+            case CreateableSolids.FERGUSON -> new CubicFerguson();
+            case CreateableSolids.PARABOLA -> new ParamCurve((t) -> { // parabola
+                return new Point3D(t,t,Math.pow((t-0.5)*2,2));
+            });
+            case CreateableSolids.ELASTIC_EASE -> new ParamCurve(100,(t -> { // elastický easeIn
+                double x = -Math.pow(2,10*t-10) * Math.sin((t*10-10.75) * ((2 * Math.PI) / 3));
+                return new Point3D(t,t,x);
+            }));
             case null, default -> new Cube();
         };
         addSolid(createdSolid);
@@ -311,6 +319,8 @@ public class Controller3D {
     }
     // odebrat objekt
     private void removeButtonPressed(ActionEvent e){
+        if (selectedIndex < 0) return;
+        if (selectedIndex >= solids.size()) return;
         solids.remove(selectedIndex);
         changeSelection(selectedIndex);
         drawScene();
