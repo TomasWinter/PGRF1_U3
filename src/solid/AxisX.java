@@ -1,5 +1,7 @@
 package solid;
 
+import transforms.Mat4;
+import transforms.Mat4Identity;
 import transforms.Point3D;
 
 public class AxisX extends Solid {
@@ -11,5 +13,11 @@ public class AxisX extends Solid {
 
         ib.add(0);
         ib.add(1);
+    }
+
+    // vypnutí modelovací transformace
+    @Override
+    public Mat4 getModelMatrix() {
+        return new Mat4Identity();
     }
 }
