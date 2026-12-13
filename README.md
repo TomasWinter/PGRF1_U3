@@ -1,3 +1,5 @@
+Repozitář GIT: https://github.com/TomasWinter/PGRF1_U3
+
 ### Ovládání
 - WASD, CTRL, SHIFT - pohyb kamery
 - Myš - otáčení kamery
