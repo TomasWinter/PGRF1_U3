@@ -64,9 +64,9 @@ public class Controller3D {
         addLockedSolid(axisZ);
 
         this.camera = new Camera()
-                .withPosition(new Vec3D(0.5, -2.5, 2))
+                .withPosition(new Vec3D(0.5, -1, 2))
                 .withAzimuth(Math.toRadians(90))
-                .withZenith(Math.toRadians(-20))
+                .withZenith(Math.toRadians(0))
                 .withFirstPerson(true);
         perspectiveMatrix = new Mat4PerspRH(
                 Math.toRadians(90),
@@ -103,11 +103,25 @@ public class Controller3D {
         addLockedSolid(new SolidText("OVLADANI"));
         lastSolid.setPosition(-1,6,3.6);
         lastSolid.setColor(0xAAAAAA);
-        addLockedSolid(new SolidText("pohyb\n\nkamera\nvyber"));
+        addLockedSolid(new SolidText("pohyb\n\nkamera\nPERSPEKTIVA\nvyber"));
         lastSolid.setPosition(-1,6,3);
-        addLockedSolid(new SolidText("wsad\nSHIFT CTRL\nmys\ntab"));
+        addLockedSolid(new SolidText("wsad\nSHIFT CTRL\nmys\nP\ntab"));
         lastSolid.setColor(0x00FFA0);
-        lastSolid.setPosition(1,6,3);
+        lastSolid.setPosition(2,6,3);
+
+        // Transformovani
+        addLockedSolid(new SolidText("VYBER"));
+        lastSolid.setPosition(-1,6,6.8);
+        lastSolid.setColor(0xAAAAAA);
+        addLockedSolid(new SolidText("Vybrany solid je zvyreznen modre"));
+        lastSolid.setPosition(-1,6,6.2);
+
+        // Vytvereni
+        addLockedSolid(new SolidText("Vytvareni"));
+        lastSolid.setPosition(-1,6,5.6);
+        lastSolid.setColor(0xAAAAAA);
+        addLockedSolid(new SolidText("Po vytvoreni se tvar objevi\nna souradnicich 0 0 0"));
+        lastSolid.setPosition(-1,6,5);
 
         // Skupina 1
         addSolid(new SolidText("skupina 1\n\nkrychle\npyramida"));
@@ -135,30 +149,48 @@ public class Controller3D {
         lastSolid.setPosition(5.5,-3,0.5);
 
         // Krivky
-        addSolid(new SolidText("krivky"));
+        addLockedSolid(new SolidText("krivky"));
         lastSolid.setPosition(-5.5,0,3);
         lastSolid.setRotation(0,0,90);
         lastSolid.setColor(0xAAAAAA);
 
         // Bezier
         addSolid(new SolidText("bezier"));
-        lastSolid.setPosition(-5.5,-1,1.5);
+        lastSolid.setPosition(-5.5,-1.2,1.5);
         lastSolid.setRotation(0,0,90);
-        addSolid(new Cube());
+        addLockedSolid(new Cube());
         lastSolid.setPosition(-5.5,-0.5,0.5);
         lastSolid.setColor(0x505050);
-        addSolid(new BezierCurve());
+        addSolid(new CubicBezier());
         lastSolid.setPosition(-5.5,-0.5,0.5);
+
+        addSolid(new SolidText("ferguson"));
+        lastSolid.setPosition(-5.5,-3.4,2);
+        lastSolid.setRotation(0,0,90);
+        addLockedSolid(new Cube());
+        lastSolid.setPosition(-5.5,-2.5,0.5);
+        lastSolid.setColor(0x505050);
+        addSolid(new CubicFerguson());
+        lastSolid.setPosition(-5.5,-2.5,0.5);
+
+        addSolid(new SolidText("coons"));
+        lastSolid.setPosition(-5.5,-5,1.5);
+        lastSolid.setRotation(0,0,90);
+        addLockedSolid(new Cube());
+        lastSolid.setPosition(-5.5,-4.5,0.5);
+        lastSolid.setColor(0x505050);
+        addSolid(new CubicCoons());
+        lastSolid.setPosition(-5.5,-4.5,0.5);
 
         // Param
         addSolid(new SolidText("paramatricke\nkrivky"));
         lastSolid.setPosition(-5.5,1.5,2);
         lastSolid.setRotation(0,0,90);
 
-        addSolid(new Cube());
+        addLockedSolid(new Cube());
         lastSolid.setPosition(-5.5,3.5,0.5);
         lastSolid.setColor(0x505050);
-        addSolid(new Cube());
+        addLockedSolid(new Cube());
         lastSolid.setPosition(-5.5,2,0.5);
         lastSolid.setColor(0x505050);
 
@@ -167,8 +199,9 @@ public class Controller3D {
         }));
         lastSolid.setPosition(-5.5,2,0.5);
         lastSolid.setRotation(0,0,180);
-        addSolid(new ParamCurve((t -> {
-            return new Point3D(t,t,Math.sin(t*Math.PI*3));
+        addSolid(new ParamCurve(100,(t -> {
+            double x = -Math.pow(2,10*t-10) * Math.sin((t*10-10.75) * ((2 * Math.PI) / 3));
+            return new Point3D(t,t,x);
         })));
         lastSolid.setPosition(-5.5,3.5,0.5);
         lastSolid.setRotation(0,0,180);

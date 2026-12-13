@@ -435,7 +435,7 @@ public class SolidText extends Solid {
 
     protected void addPoint(double x, double z) {
         x = x + (charCount * SIZE * 2) + (SPACING * charCount) + SIZE;
-        double lineZ = (SIZE*4) * currentLine + (SPACING * currentLine);
+        double lineZ = (SIZE*4) * currentLine + (SPACING * currentLine * 2);
         super.addPoint(x, 0, z*2 - lineZ);
     }
 }

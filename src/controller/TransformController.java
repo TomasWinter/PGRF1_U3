@@ -4,8 +4,6 @@ import solid.Solid;
 
 import javax.swing.*;
 import javax.swing.event.ChangeEvent;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
 
 public class TransformController {
     private final Runnable drawScene;
@@ -39,13 +37,13 @@ public class TransformController {
         if (selectedSolid == null) return;
         if (muteChangeEvents) return;
 
-        if (transformComboBox.getSelectedItem() == TransformTypes.TRANSLATE) {
+        if (transformComboBox.getSelectedItem() == TransformTypes.POSITION) {
             selectedSolid.setPosition(
                     (Double)xSpinner.getValue(),
                     (Double)ySpinner.getValue(),
                     (Double)zSpinner.getValue());
         }
-        else if (transformComboBox.getSelectedItem() == TransformTypes.ROTATE){
+        else if (transformComboBox.getSelectedItem() == TransformTypes.ROTATION){
             selectedSolid.setRotation(
                     (Double)xSpinner.getValue(),
                     (Double)ySpinner.getValue(),
@@ -63,7 +61,7 @@ public class TransformController {
     private void changeInputValues() {
         if (selectedSolid == null) return;
         muteChangeEvents = true;
-        if (transformComboBox.getSelectedItem() == TransformTypes.TRANSLATE) {
+        if (transformComboBox.getSelectedItem() == TransformTypes.POSITION) {
             xSpinner.setValue(selectedSolid.getPosition().getX());
             ySpinner.setValue(selectedSolid.getPosition().getY());
             zSpinner.setValue(selectedSolid.getPosition().getZ());
@@ -71,10 +69,10 @@ public class TransformController {
             setStepSize(ySpinner, 0.1);
             setStepSize(zSpinner, 0.1);
         }
-        else if (transformComboBox.getSelectedItem() == TransformTypes.ROTATE) {
-            xSpinner.setValue(selectedSolid.getRotation().getX());
-            ySpinner.setValue(selectedSolid.getRotation().getY());
-            zSpinner.setValue(selectedSolid.getRotation().getZ());
+        else if (transformComboBox.getSelectedItem() == TransformTypes.ROTATION) {
+            xSpinner.setValue(Math.toDegrees(selectedSolid.getRotation().getX()));
+            ySpinner.setValue(Math.toDegrees(selectedSolid.getRotation().getY()));
+            zSpinner.setValue(Math.toDegrees(selectedSolid.getRotation().getZ()));
             setStepSize(xSpinner, 10);
             setStepSize(ySpinner, 10);
             setStepSize(zSpinner, 10);
